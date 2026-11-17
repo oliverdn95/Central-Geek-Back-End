@@ -72,7 +72,14 @@ export class criaUsuarioDTO{
             description: "Tipo: String; Estado do usuário."
         })
         state: string;
-    
+
+        @IsString()
+        @ApiProperty({
+            example: "(11) 91234-5678",
+            description: "Tipo: String; Número de WhatsApp do usuário."
+        })
+        whatsapp: string;
+
         @IsString()
         @ApiProperty({
             example: "2026-09-01T14:30:00.000Z",

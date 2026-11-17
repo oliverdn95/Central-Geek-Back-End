@@ -18,7 +18,7 @@ export class UsuarioController {
         const usuario = await this.usuarios.validaLogin(login.email, login.passwordHash);
         if (usuario) {
             return {
-                message: "Login efetuado com sucesso",
+                // message: "Login efetuado com sucesso",
                 usuario: {
                     id: usuario.id,
                     username: usuario.username,
@@ -29,6 +29,7 @@ export class UsuarioController {
                     avatarUrl: usuario.avatarUrl,
                     city: usuario.city,
                     state: usuario.state,
+                    whatsapp: usuario.whatsapp,
                     createdAt: usuario.createdAt
                 }
             };

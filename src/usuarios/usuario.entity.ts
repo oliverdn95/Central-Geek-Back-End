@@ -11,9 +11,10 @@ export class Usuario {
     avatarUrl: string;
     city: string;
     state: string;
+    whatsapp: string;
     createdAt: string;
 
-    constructor(id: string, email: string, username:string, passwordHash: string, role: string, displayName: string, bio: string, avatarUrl: string, city: string, state: string, createdAt: string) {
+    constructor(id: string, email: string, username:string, passwordHash: string, role: string, displayName: string, bio: string, avatarUrl: string, city: string, state: string, whatsapp: string, createdAt: string) {
         this.id = id;
         this.email = email;
         this.username = username;
@@ -24,6 +25,7 @@ export class Usuario {
         this.avatarUrl = avatarUrl;
         this.city = city;
         this.state = state;
+        this.whatsapp = whatsapp;
         this.createdAt = createdAt;
     }
 

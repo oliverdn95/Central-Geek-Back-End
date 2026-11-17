@@ -25,6 +25,7 @@ export interface User {
   avatarUrl: string;
   city: string;
   state: string;
+  whatsapp: string;
   createdAt: string;
 }
 
@@ -75,6 +76,7 @@ export const Users: User[] = [
     avatarUrl: 'https://i.pravatar.cc/150?img=12',
     city: 'São Paulo',
     state: 'SP',
+    whatsapp: '(11) 91234-5678',
     createdAt: '2026-09-01T14:30:00.000Z',
   },
   {
@@ -88,6 +90,7 @@ export const Users: User[] = [
     avatarUrl: 'https://i.pravatar.cc/150?img=47',
     city: 'Campinas',
     state: 'SP',
+    whatsapp: '(19) 98765-4321',
     createdAt: '2026-09-03T10:15:00.000Z',
   },
   {
@@ -101,6 +104,7 @@ export const Users: User[] = [
     avatarUrl: 'https://i.pravatar.cc/150?img=33',
     city: 'Bauru',
     state: 'SP',
+    whatsapp: '(14) 98765-4321',
     createdAt: '2026-09-05T18:45:00.000Z',
   },
   {
@@ -114,6 +118,7 @@ export const Users: User[] = [
     avatarUrl: 'https://i.pravatar.cc/150?img=44',
     city: 'Ribeirão Preto',
     state: 'SP',
+    whatsapp: '(14) 98765-4321',
     createdAt: '2026-09-07T09:20:00.000Z',
   },
   {
@@ -127,6 +132,7 @@ export const Users: User[] = [
     avatarUrl: 'https://i.pravatar.cc/150?img=68',
     city: 'Curitiba',
     state: 'PR',
+    whatsapp: '(41) 98765-4321',
     createdAt: '2026-09-10T16:10:00.000Z',
   },
 ];
