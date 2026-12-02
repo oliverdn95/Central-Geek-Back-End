@@ -1,64 +1,115 @@
-import { Injectable } from "@nestjs/common";
-import { Usuario } from "./usuario.entity.js";
+import { Inject, Injectable } from "@nestjs/common";
+import { USERS } from "./usuario.entity.js";
 import { v4 as uuid } from "uuid";
 import { alteraUsuarioDTO } from "./dto/alteraUsuario.dto.js";
+import { criaUsuarioDTO } from "./dto/criaUsuario.dto.js";
+import { Repository } from "typeorm";
 
 @Injectable()
-export class usuarioCadastrados{
-    #usuarios:Usuario[] = [];
+export class UsuarioService{
 
-    adicionaUsuario(dadosUsuario:any){
-        let usuario = new Usuario(uuid(), dadosUsuario.email, dadosUsuario.username, dadosUsuario.passwordHash, dadosUsuario.role, dadosUsuario.displayName, dadosUsuario.bio, dadosUsuario.avatarUrl, dadosUsuario.city, dadosUsuario.state, dadosUsuario.whatsapp, dadosUsuario.createdAt)
+    constructor(
+        @Inject('USERS_REPOSITORY') 
+        private usersRepository: Repository<USERS>
+    ){}
 
-        this.#usuarios.push(usuario);
-        return usuario.id;
+
+    async inserir(dadosUsuario:criaUsuarioDTO): Promise<any>{
+        let usuario = new USERS();
+        usuario.ID = uuid();
+        usuario.EMAIL = dadosUsuario.EMAIL;
+        usuario.USERNAME = dadosUsuario.USERNAME;
+        await usuario.trocaSenha(dadosUsuario.PASSWORDHASH);
+        usuario.PASSWORDHASH = dadosUsuario.PASSWORDHASH;
+        usuario.DISPLAY_NAME = dadosUsuario.DISPLAY_NAME;
+        usuario.BIO = dadosUsuario.BIO;
+        usuario.AVATAR_URL = dadosUsuario.AVATAR_URL;
+        usuario.CITY = dadosUsuario.CITY;
+        usuario.STATE = dadosUsuario.STATE;
+        usuario.PHONE_NUMBER = dadosUsuario.PHONE_NUMBER;
+
+
+        return this.usersRepository.save(usuario)
+        .then((result)=> {
+            return {
+                data: result.ID,
+                message: "Usuário criado com sucesso"
+            };
+        })
+        .catch((error)=>{
+            throw new Error('Erro ao inserir usuário:',error.message);
+        });
     }
 
-    retornaUsuarios(){
-        return this.#usuarios;
-    }
-
-    retornaUsuarioId(id:string){
-        const usuario = this.#usuarios.find((u:Usuario) => u.id === id);
-        if(!usuario){
-            throw new Error("Usuario não localizado");
+    async localizaID(id: string): Promise<USERS> {
+        const usuario = await this.usersRepository.findOne({
+            where: { ID: id },
+        });
+        if (!usuario) {
+            throw new Error('Usuário não encontrado');
         }
+        return usuario;
+    }
 
-        return usuario ? usuario : null;  
+    async localizaNome(username: string): Promise<USERS> {
+        const usuario = await this.usersRepository.findOne({
+            where: { USERNAME: username },
+        });
+        if (!usuario) {
+            throw new Error('Usuário não encontrado');
+        }
+        return usuario
     }
 
     async validaEmail(email:string){
-        const possivelUsuario = this.#usuarios.find(usuario => usuario.email === email);
-        return (possivelUsuario !== undefined);
+        const possivelUsuario = await this.usersRepository.findOne({
+            where: { EMAIL: email },
+        })
+        return (possivelUsuario !== null);
     }
 
-    async atualizaUsuario(id:string, dadosAtualizacao: alteraUsuarioDTO){
-        let possivelUsuario = this.retornaUsuarioId(id)
-        Object.entries(dadosAtualizacao).forEach(
+    async alterar(id: string, dados: alteraUsuarioDTO):Promise<any>{
+        const usuario = await this.localizaID(id);
+
+        Object.entries(dados).forEach(
             ([chave, valor]) => {
-                if(chave === "id"){
-                    return;
-                }else if(valor === undefined){
-                    return;
-                }else if(chave == 'senha'){
-                    possivelUsuario?.trocaSenha(valor);
-                }
-                (possivelUsuario as any)[chave] = valor;
+                if(chave === 'id')  return;
+                else if (valor === undefined) return;
+                (usuario as any)[chave] = valor;
             }
-        )
-        return possivelUsuario? possivelUsuario.id : null;
+        );
+
+         return this.usersRepository.save(usuario)
+        .then((result)=> {
+            return {
+                data: usuario.ID,
+                message: "Usuário alterado com sucesso"
+            };
+        })
+        .catch((error)=>{
+            throw new Error('Erro ao alterar usuário:',error.message);
+        });
     }
 
-    async apagaUsuario(id:string){
-        let possivelUsuario = this.retornaUsuarioId(id)
+    async remover(id: string): Promise<any> {
+        const usuario =  await this.localizaID(id);
 
-        this.#usuarios = this.#usuarios.filter(usuarioSalvo => usuarioSalvo.id !== possivelUsuario?.id)
-
-        return possivelUsuario;
+        return this.usersRepository.remove(usuario)
+        .then((result)=> {
+            return {
+                data: usuario.ID,
+                message: "Usuário removido com sucesso"
+            };
+        })
+        .catch((error)=>{
+            throw new Error('Erro ao excluir usuário:',error.message);
+        });
     }
 
     async buscaEmail(email:string){
-        const possivelUsuario = this.#usuarios.find(usuario => usuario.email === email);
+        const possivelUsuario = await this.usersRepository.findOne({
+            where: { EMAIL: email },
+        });
         if (!possivelUsuario){
             throw new Error("Usuario não localizado")
         }

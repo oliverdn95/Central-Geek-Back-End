@@ -2,7 +2,6 @@ import { IsEmail, IsOptional, IsString } from "class-validator";
 import { EmailUnico } from "../validator/emailUnico.validator.js";
 import { SenhaForte } from "../validator/senhaForte.validator.js";
 import { ApiPropertyOptional } from "@nestjs/swagger";
-import { VerificaRole } from "../validator/userRole.validator.js";
 
 export class alteraUsuarioDTO {
 
@@ -14,7 +13,7 @@ export class alteraUsuarioDTO {
                 example: "rafael.silva@example.com",
                 description: "Tipo: String/Email; Email do usuário usado para login e identificação do usuário."
         })
-        email: string;
+        EMAIL: string;
 
         @IsString()
         @IsOptional()
@@ -22,7 +21,7 @@ export class alteraUsuarioDTO {
                 example: "rafaelcolecionador",
                 description: "Tipo: String; Nome de usuário único, usado para login e identificação do usuário."
         })
-        username: string;
+        USERNAME: string;
 
         @IsString()
         @SenhaForte({ message: "Senha Fraca" })
@@ -31,12 +30,7 @@ export class alteraUsuarioDTO {
                 example: "$argon2id$v=19$MOCK_HASH_USER_001",
                 description: "Tipo: String; Senha do usuário, já criptografada."
         })
-        passwordHash: string;
-
-        @IsString()
-        @VerificaRole({ message: "Role inválida" })
-        @IsOptional()
-        role: string;
+        PASSWORDHASH: string;
 
         @IsString()
         @IsOptional()
@@ -44,7 +38,7 @@ export class alteraUsuarioDTO {
                 example: "Rafael Silva",
                 description: "Tipo: String; Nome de exibição do usuário."
         })
-        displayName: string;
+        DISPLAY_NAME: string;
 
         @IsString()
         @IsOptional()
@@ -52,7 +46,7 @@ export class alteraUsuarioDTO {
                 example: "Colecionador de mangás e fã de shonen. Procuro completar minhas coleções.",
                 description: "Tipo: String; Breve descrição sobre o usuário."
         })
-        bio: string;
+        BIO: string;
 
         @IsString()
         @IsOptional()
@@ -60,7 +54,7 @@ export class alteraUsuarioDTO {
                 example: "https://i.pravatar.cc/150?img=12",
                 description: "Tipo: String; URL da imagem de avatar do usuário."
         })
-        avatarUrl: string;
+        AVATAR_URL: string;
 
         @IsString()
         @IsOptional()
@@ -68,7 +62,7 @@ export class alteraUsuarioDTO {
                 example: "São Paulo",
                 description: "Tipo: String; Cidade do usuário."
         })
-        city: string;
+        CITY: string;
 
         @IsString()
         @IsOptional()
@@ -76,7 +70,7 @@ export class alteraUsuarioDTO {
                 example: "SP",
                 description: "Tipo: String; Estado do usuário."
         })
-        state: string;
+        STATE: string;
 
         @IsString()
         @IsOptional()
@@ -84,13 +78,6 @@ export class alteraUsuarioDTO {
                 example: "(11) 91234-5678",
                 description: "Tipo: String; Número de WhatsApp do usuário."
         })
-        whatsapp: string;
+        PHONE_NUMBER: string;
 
-        @IsString()
-        @IsOptional()
-        @ApiPropertyOptional({
-                example: "2026-09-01T14:30:00.000Z",
-                description: "Tipo: String; Data de criação do usuário."
-        })
-        createdAt: string;
 }

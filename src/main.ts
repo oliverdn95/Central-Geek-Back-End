@@ -25,6 +25,8 @@ async function bootstrap() {
     .setDescription("A API é uma central Geek aonde os usuários podem cadastrar, vender, trocar e desapegar de seus mangás. A API é desenvolvida em NestJS e TypeScript.")
     .setVersion("1.0")
     .addTag("usuario")
+    .addTag("manga")
+    .addTag("negociar")
     .build();
 
     const document = SwaggerModule.createDocument(app, config)

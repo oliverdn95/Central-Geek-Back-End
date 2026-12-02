@@ -1,14 +1,14 @@
 import { Module } from '@nestjs/common';
 import { UsuarioController } from './usuario.controller.js';
-import { usuarioCadastrados } from './usuario.service.js';
+import { UsuarioService } from './usuario.service.js';
 import { emailUnicoValidator } from './validator/emailUnico.validator.js';
 import { senhaForteValidator } from './validator/senhaForte.validator.js';
-import { userRole } from './validator/userRole.validator.js';
+import { databaseModule } from '../database/database.module.js';
+import { UsuarioProviders } from './usuario.providers.js';
 
 @Module({
-  imports: [],
+  imports: [databaseModule],
   controllers: [UsuarioController],
-  providers: [usuarioCadastrados, senhaForteValidator , emailUnicoValidator, userRole],
-  exports: [usuarioCadastrados],
+  providers: [UsuarioService, senhaForteValidator , emailUnicoValidator, ...UsuarioProviders]
 })
 export class UsuarioModule {}

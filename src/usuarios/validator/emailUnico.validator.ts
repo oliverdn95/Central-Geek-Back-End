@@ -1,12 +1,12 @@
 import { registerDecorator, ValidationArguments, ValidationOptions, ValidatorConstraint, ValidatorConstraintInterface } from "class-validator";
-import { usuarioCadastrados } from "../usuario.service.js";
+import { UsuarioService } from "../usuario.service.js";
 import { Injectable } from "@nestjs/common";
 
 @Injectable()
 @ValidatorConstraint({async:true})
 export class emailUnicoValidator implements
 ValidatorConstraintInterface{
-    constructor(private usuariosCadastrados: usuarioCadastrados){
+    constructor(private usuariosCadastrados: UsuarioService){
 
     }
     
