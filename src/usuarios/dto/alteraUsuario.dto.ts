@@ -1,12 +1,10 @@
 import { IsEmail, IsOptional, IsString } from "class-validator";
-import { EmailUnico } from "../validator/emailUnico.validator.js";
 import { SenhaForte } from "../validator/senhaForte.validator.js";
 import { ApiPropertyOptional } from "@nestjs/swagger";
 
 export class alteraUsuarioDTO {
 
         @IsEmail()
-        @EmailUnico({ message: "Ja existe um usuario com esse email." })
         @IsString()
         @IsOptional()
         @ApiPropertyOptional({

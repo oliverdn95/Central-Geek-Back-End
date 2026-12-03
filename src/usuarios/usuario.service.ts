@@ -19,8 +19,7 @@ export class UsuarioService{
         usuario.ID = uuid();
         usuario.EMAIL = dadosUsuario.EMAIL;
         usuario.USERNAME = dadosUsuario.USERNAME;
-        await usuario.trocaSenha(dadosUsuario.PASSWORDHASH);
-        usuario.PASSWORDHASH = dadosUsuario.PASSWORDHASH;
+        usuario.trocaSenha(dadosUsuario.PASSWORDHASH);
         usuario.DISPLAY_NAME = dadosUsuario.DISPLAY_NAME;
         usuario.BIO = dadosUsuario.BIO;
         usuario.AVATAR_URL = dadosUsuario.AVATAR_URL;
@@ -29,7 +28,7 @@ export class UsuarioService{
         usuario.PHONE_NUMBER = dadosUsuario.PHONE_NUMBER;
 
 
-        return this.usersRepository.save(usuario)
+        return await this.usersRepository.save(usuario)
         .then((result)=> {
             return {
                 data: result.ID,
@@ -44,6 +43,7 @@ export class UsuarioService{
     async localizaID(id: string): Promise<USERS> {
         const usuario = await this.usersRepository.findOne({
             where: { ID: id },
+            relations: ['MANGAS'],
         });
         if (!usuario) {
             throw new Error('Usuário não encontrado');
@@ -69,12 +69,26 @@ export class UsuarioService{
     }
 
     async alterar(id: string, dados: alteraUsuarioDTO):Promise<any>{
+        
         const usuario = await this.localizaID(id);
 
         Object.entries(dados).forEach(
-            ([chave, valor]) => {
-                if(chave === 'id')  return;
+            async ([chave, valor]) => {
+                if(chave === 'ID')  return;
                 else if (valor === undefined) return;
+                else if (chave === 'PASSWORDHASH') {
+                    usuario.trocaSenha(valor);
+                    return;
+                }
+                else if (chave === 'EMAIL') {
+                    const emailEmUso = await this.validaEmail(valor);
+                    if (emailEmUso && usuario.EMAIL !== valor) {
+                        //TODO tratar erros de email para não interromper a execução do código.
+                        throw new Error("Email já cadastrado para outro usuário");
+                    }
+                    usuario.EMAIL = valor;
+                    return;
+                }
                 (usuario as any)[chave] = valor;
             }
         );
@@ -87,7 +101,7 @@ export class UsuarioService{
             };
         })
         .catch((error)=>{
-            throw new Error('Erro ao alterar usuário:',error.message);
+            throw new Error('Erro ao alterar usuário:', error.message);
         });
     }
 
@@ -109,6 +123,7 @@ export class UsuarioService{
     async buscaEmail(email:string){
         const possivelUsuario = await this.usersRepository.findOne({
             where: { EMAIL: email },
+            relations: ['MANGAS'],
         });
         if (!possivelUsuario){
             throw new Error("Usuario não localizado")
@@ -116,8 +131,15 @@ export class UsuarioService{
         return possivelUsuario;
     }
 
-    async validaLogin(email:string, senha:string){
-        const possivelUsuario = await this.buscaEmail(email);
-        return possivelUsuario.login(senha) ? possivelUsuario : null
+    async validaLogin(email: string, senha: string): Promise<USERS | null> {
+        try {
+            const possivelUsuario = await this.buscaEmail(email);
+            if (possivelUsuario.login(senha)) {
+                return possivelUsuario;
+            }
+            return null;
+        } catch {
+            return null;
+        }
     }
 }

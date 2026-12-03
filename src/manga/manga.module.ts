@@ -1,12 +1,16 @@
 import { Module } from '@nestjs/common';
 import { MangaController } from './manga.controller.js';
-import { mangaCadastrados } from './manga.service.js';
+import { MangaService } from './manga.service.js';
 import { mangaCondition } from './validator/mangaCondition.validator.js';
+import { MangaProviders } from './manga.providers.js';
+import { UsuarioProviders } from '../usuarios/usuario.providers.js';
+import { databaseModule } from '../database/database.module.js';
+import { UsuarioService } from '../usuarios/usuario.service.js';
 
 @Module({
-  imports: [],
+  imports: [databaseModule],
   controllers: [MangaController],
-  providers: [mangaCadastrados, mangaCondition],
-  exports: [mangaCadastrados],
+  providers: [MangaService, mangaCondition, ...MangaProviders, ...UsuarioProviders, UsuarioService],
+  exports: [MangaService, mangaCondition, ...MangaProviders]
 })
-export class MangaModule {}
+export class MangaModule { }

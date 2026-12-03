@@ -9,6 +9,7 @@ import { UsuarioProviders } from './usuario.providers.js';
 @Module({
   imports: [databaseModule],
   controllers: [UsuarioController],
-  providers: [UsuarioService, senhaForteValidator , emailUnicoValidator, ...UsuarioProviders]
+  providers: [UsuarioService, senhaForteValidator , emailUnicoValidator, ...UsuarioProviders],
+  exports: [UsuarioService, senhaForteValidator , emailUnicoValidator, ...UsuarioProviders]
 })
 export class UsuarioModule {}

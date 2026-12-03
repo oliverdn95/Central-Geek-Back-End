@@ -18,7 +18,7 @@ export class UsuarioController {
         const usuario = await this.usuarios.validaLogin(login.EMAIL, login.PASSWORDHASH);
         if (usuario) {
             return {
-                // message: "Login efetuado com sucesso",
+                message: "Login efetuado com sucesso",
                 usuario: {
                     ID: usuario.ID,
                     USERNAME: usuario.USERNAME,

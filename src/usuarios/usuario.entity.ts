@@ -1,5 +1,6 @@
 import * as bcrypt from 'bcrypt';
-import { Column, Entity, PrimaryColumn } from 'typeorm';
+import { Column, Entity, OneToMany, PrimaryColumn, Relation } from 'typeorm';
+import { MANGAS } from '../manga/manga.entity.js';
 
 @Entity()
 export class USERS {
@@ -33,14 +34,18 @@ export class USERS {
     @Column({length: 20})
     PHONE_NUMBER: string;
 
+    @OneToMany(() => MANGAS, manga => manga.OWNER)
+    MANGAS: MANGAS[];
+
     async trocaSenha(senha:string){
         const saltOrRounds = 10;
 
         this.PASSWORDHASH = await bcrypt.hashSync(senha, saltOrRounds);
     }
 
-    login(senha:string){
-        return bcrypt.compareSync(senha, this.PASSWORDHASH)
+    login(senha: string) {
+        let result = bcrypt.compareSync(senha, this.PASSWORDHASH);
+        return result;
     }
 
 }

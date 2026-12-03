@@ -1,33 +1,42 @@
-export class Manga {
-    id: string;
-    title: string;
-    volumeNumber: number;
-    isbn: string;
-    author: string;
-    publisher: string;
-    genre: string;
-    synopsis: string;
-    coverImageUrl: string;
-    condition: string;
-    ownerId: string;
-    notes?: string;
-    createdAt: string;
+import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn, type Relation } from "typeorm";
+import { USERS } from "../usuarios/usuario.entity.js";
 
+@Entity({ name: "MANGAS" })
+export class MANGAS {
+    @PrimaryColumn()
+    ID: string;
 
-    constructor(id: string, title: string, volumeNumber: number, isbn: string, author: string, publisher: string, genre: string, synopsis: string, coverImageUrl: string, condition: string, ownerId: string, notes: string | undefined, createdAt: string) {
-        this.id = id;
-        this.title = title;
-        this.volumeNumber = volumeNumber;
-        this.isbn = isbn;
-        this.author = author;
-        this.publisher = publisher;
-        this.genre = genre;
-        this.synopsis = synopsis;
-        this.coverImageUrl = coverImageUrl;
-        this.condition = condition;
-        this.ownerId = ownerId;
-        this.notes = notes;
-        this.createdAt = createdAt;
-    }
-    
+    @Column({ length: 255 })
+    TITLE: string;
+
+    @Column('int')
+    VOLUME_NUMBER: number;
+
+    @Column({ length: 13 })
+    ISBN: string;
+
+    @Column({ length: 255 })
+    AUTHOR: string;
+
+    @Column({ length: 255 })
+    PUBLISHER: string;
+
+    @Column({ length: 255 })
+    GENRE: string;
+
+    @Column({ length: 255 })
+    SYNOPSIS: string;
+
+    @Column({ length: 255 })
+    COVER_IMAGE_URL: string;
+
+    @Column({ length: 255 })
+    USE_CONDITION: string;
+
+    @ManyToOne(() => USERS, usuario => usuario.MANGAS, { eager: true })
+    @JoinColumn({ name: 'OWNER_ID', referencedColumnName: 'ID' })
+    OWNER: Relation<USERS>;
+
+    @Column({ type: "text", nullable: true })
+    NOTES?: string;
 }

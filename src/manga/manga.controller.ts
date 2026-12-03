@@ -1,6 +1,6 @@
 import { Body, Controller, Delete, Get, Param, Post, Put } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
-import { mangaCadastrados } from "./manga.service.js";
+import { MangaService } from "./manga.service.js";
 import { criaMangaDTO } from "./dto/criaManga.dto.js";
 import { alteraMangaDTO } from "./dto/alteraManga.dto.js";
 
@@ -8,13 +8,13 @@ import { alteraMangaDTO } from "./dto/alteraManga.dto.js";
 @Controller('/mangas')
 export class MangaController {
 
-    constructor(private mangas: mangaCadastrados) {
+    constructor(private mangas: MangaService) {
 
     }
     
     @Post()
     async cadastroManga(@Body() dadosManga: criaMangaDTO) {
-        let retorno = this.mangas.adicionaManga(dadosManga);
+        let retorno = await this.mangas.inserir(dadosManga);
         if (retorno) {
             return {
                 message: "Cadastro efetuado com sucesso",
@@ -33,19 +33,28 @@ export class MangaController {
     async retornarMangas() {
         return {
             message: "Consulta Efetuada",
-            mangas: this.mangas.retornaMangas()
+            mangas:  await this.mangas.localizaTodos()
         }
     }
     @Get('/:id')
     async retornarMangaID(@Param('id') id: string) {
-        const resposta = this.mangas.retornaMangaId(id);
+        const resposta = await this.mangas.localizaID(id);
 
         return resposta ? { message: "Manga encontrado", manga: resposta } : { message: "Manga não encontrado, tente novamente" };
     }
 
+    @Get('/usuario/:id')
+    async retornarMangasPorUsuario(@Param('id') id: string) {
+        const mangas = await this.mangas.localizaPorUsuario(id);
+        return {
+            message: "Mangas encontrados",
+            mangas: mangas
+        };
+    }
+
     @Put("/:id")
     async atualizaManga(@Param("id") id: string, @Body() novosDados: alteraMangaDTO) {
-        const retorno = await this.mangas.atualizaManga(id, novosDados)
+        const retorno = await this.mangas.alterar(id, novosDados)
 
         if (retorno) {
             return {
@@ -62,7 +71,7 @@ export class MangaController {
 
     @Delete("/:id")
     async removeManga(@Param('id') id: string) {
-        const mangaRemovido = await this.mangas.apagaManga(id)
+        const mangaRemovido = await this.mangas.remover(id)
         return {
             manga: mangaRemovido,
             message: 'Manga removido.'

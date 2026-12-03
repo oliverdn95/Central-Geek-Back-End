@@ -9,7 +9,7 @@ export class alteraMangaDTO {
         example: "One Piece",
         description: "Tipo: String; Título do manga."
     })
-    title: string;
+    TITLE: string;
 
     @IsNumber()
     @IsOptional()
@@ -17,7 +17,7 @@ export class alteraMangaDTO {
         example: 42,
         description: "Tipo: Number; Número do volume do manga."
     })
-    volumeNumber: number;
+    VOLUME_NUMBER: number;
 
     @IsString()
     @IsOptional()
@@ -25,7 +25,7 @@ export class alteraMangaDTO {
         example: "9788573519870",
         description: "Tipo: String; ISBN do manga."
     })
-    isbn: string;
+    ISBN: string;
 
     @IsString()
     @IsOptional()
@@ -33,7 +33,7 @@ export class alteraMangaDTO {
         example: "Eiichiro Oda",
         description: "Tipo: String; Autor do manga."
     })
-    author: string;
+    AUTHOR: string;
 
     @IsString()
     @IsOptional()
@@ -41,7 +41,7 @@ export class alteraMangaDTO {
         example: "Panini",
         description: "Tipo: String; Editora do manga."
     })
-    publisher: string;
+    PUBLISHER: string;
     
     @IsString()
     @IsOptional()
@@ -49,7 +49,7 @@ export class alteraMangaDTO {
         example: "Ação, Aventura, Fantasia",
         description: "Tipo: String; Gênero do manga."
     })
-    genre: string;
+    GENRE: string;
 
     @IsString()
     @IsOptional()
@@ -57,7 +57,7 @@ export class alteraMangaDTO {
         example: "A história segue Monkey D. Luffy e sua tripulação de piratas em busca do tesouro One Piece.",
         description: "Tipo: String; Sinopse do manga."
     })
-    synopsis: string;
+    SYNOPSIS: string;
 
     @IsString()
     @IsOptional()
@@ -65,7 +65,7 @@ export class alteraMangaDTO {
         example: "https://example.com/onepiece.jpg",
         description: "Tipo: String; URL da imagem de capa do manga."
     })
-    coverImageUrl: string;
+    COVER_IMAGE_URL: string;
 
     @IsString()
     @IsOptional()
@@ -73,7 +73,7 @@ export class alteraMangaDTO {
         example: "NOVO",
         description: "Tipo: String; Condição do manga (Novo, Usado, etc.)."
     })
-    condition: string;
+    USE_CONDITION: string;
 
     @IsString()
     @IsOptional()
@@ -81,7 +81,7 @@ export class alteraMangaDTO {
         example: "user-uuid-1234",
         description: "Tipo: String; ID do usuário proprietário do manga."
     })
-    ownerId: string;
+    OWNER_ID: string;
 
     @IsString()
     @IsOptional()
@@ -89,13 +89,5 @@ export class alteraMangaDTO {
         example: "Edição especial com capa dura.",
         description: "Tipo: String; Notas adicionais sobre o manga (opcional)."
     })
-    notes?: string;
-
-    @IsString()
-    @IsOptional()
-    @ApiProperty({
-        example: "2024-06-01T12:00:00Z",
-        description: "Tipo: String; Data de criação do registro do manga."
-    })
-    createdAt: string;
+    NOTES?: string;
 }
