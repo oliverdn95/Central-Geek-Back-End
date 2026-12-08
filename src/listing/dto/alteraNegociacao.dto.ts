@@ -1,4 +1,4 @@
-import { ArrayNotEmpty, IsArray, IsNumber, IsOptional, IsString } from "class-validator";
+import { IsNumber, IsOptional, IsString } from "class-validator";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { VerificaTiposNegociacoes } from "../validator/tiposNegociacoes.validator.js";
 import { VerificaEstadoNegociacao } from "../validator/estadoNegociacao.validator.js";
@@ -8,18 +8,10 @@ export class alteraNegociacaoDTO {
     @IsString()
     @IsOptional()
     @ApiProperty({
-        example: "user-001",
-        description: "Tipo: String; ID do usuário."
-    })
-    userId: string;
-
-    @IsString()
-    @IsOptional()
-    @ApiProperty({
         example: "manga-001",
         description: "Tipo: String; ID do manga."
     })
-    mangaId: string;
+    MANGA_ID: string;
     
     @IsString()
     @IsOptional()
@@ -28,7 +20,7 @@ export class alteraNegociacaoDTO {
         example: "TROCA",
         description: "Tipo: String; Tipo de negociação (TROCA, EMPRESTIMO, DOACAO, DESAPEGO)."
     })
-    type: string;
+    TYPE: string;
 
     @IsString()
     @IsOptional()
@@ -37,7 +29,7 @@ export class alteraNegociacaoDTO {
         example: "ATIVO",
         description: "Tipo: String; Estado da negociação (RASCUNHO, ATIVO, NEGOCIANDO, CONCLUIDO, CANCELADO, EXPIRADO)."
     })
-    status: string;
+    CURRENT_STATUS: string;
 
     @IsString()
     @IsOptional()
@@ -45,7 +37,7 @@ export class alteraNegociacaoDTO {
         example: "Estou interessado em trocar meu manga por outro.",
         description: "Tipo: String; Descrição da negociação."
     })
-    description: string;
+    DESCRIPTION: string;
 
     @IsNumber()
     @IsOptional()
@@ -53,19 +45,7 @@ export class alteraNegociacaoDTO {
         example: 100.00,
         description: "Tipo: Number; Preço da negociação."
     })
-    price: number | null;
-
-    @ApiProperty({
-        description: 'List of mangas',
-        type: String,
-        isArray: true,
-        example: ["manga-002", "manga-003"],
-    })
-    @IsArray({ message: 'desiredItems must be an array' })
-    @ArrayNotEmpty({ message: 'desiredItems array cannot be empty' })
-    @IsString({ each: true, message: 'each manga must be a string' })
-    @IsOptional()
-    desiredItems: string[];
+    PRICE?: number | null;
 
     @IsString()
     @IsOptional()
@@ -73,7 +53,7 @@ export class alteraNegociacaoDTO {
         example: "São Paulo",
         description: "Tipo: String; Cidade do usuário."
     })
-    city: string;
+    CITY: string;
     
     @IsString()
     @IsOptional()
@@ -81,21 +61,5 @@ export class alteraNegociacaoDTO {
         example: "SP",
         description: "Tipo: String; Estado do usuário."
     })
-    state: string;
-
-    @IsString()
-    @IsOptional()
-    @ApiProperty({
-        example: "2026-09-01T14:30:00.000Z",
-        description: "Tipo: String; Data de criação da negociação."
-    })
-    createdAt: string;
-
-    @IsString()
-    @IsOptional()
-    @ApiPropertyOptional({
-        example: "2026-09-15T14:30:00.000Z",
-        description: "Tipo: String; Data de expiração da negociação."
-    })
-    expiresAt: string | null;
+    STATE: string;
 }

@@ -26,7 +26,7 @@ async function bootstrap() {
     .setVersion("1.0")
     .addTag("usuario")
     .addTag("manga")
-    .addTag("negociar")
+    .addTag("negociação")
     .build();
 
     const document = SwaggerModule.createDocument(app, config)

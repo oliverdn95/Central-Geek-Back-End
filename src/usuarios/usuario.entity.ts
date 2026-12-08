@@ -39,7 +39,6 @@ export class USERS {
 
     async trocaSenha(senha:string){
         const saltOrRounds = 10;
-
         this.PASSWORDHASH = await bcrypt.hashSync(senha, saltOrRounds);
     }
 

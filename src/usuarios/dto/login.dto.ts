@@ -11,7 +11,7 @@ export class LoginUsuarioDTO{
 
     @IsString()
     @ApiProperty({
-        example: "$argon2id$v=19$MOCK_HASH_USER_001",
+        example: "Senha159@",
         description: "Tipo: String; Senha usada para login, deve seguir padrão de segurança mínimo, evitando padrões."
     })
     PASSWORDHASH:string;
