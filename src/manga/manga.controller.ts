@@ -1,8 +1,10 @@
-import { Body, Controller, Delete, Get, Param, Post, Put } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Post, Put, UploadedFile, UseInterceptors } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
 import { MangaService } from "./manga.service.js";
 import { criaMangaDTO } from "./dto/criaManga.dto.js";
 import { alteraMangaDTO } from "./dto/alteraManga.dto.js";
+import { FileInterceptor } from '@nestjs/platform-express';
+import multerConfig from '../files/multer-config.js';
 
 @ApiTags("manga")
 @Controller('/mangas')
@@ -13,8 +15,9 @@ export class MangaController {
     }
     
     @Post()
-    async cadastroManga(@Body() dadosManga: criaMangaDTO) {
-        let retorno = await this.mangas.inserir(dadosManga);
+    @UseInterceptors(FileInterceptor('arquivo', multerConfig))
+    async cadastroManga(@UploadedFile() coverFile: Express.Multer.File, @Body() dadosManga: criaMangaDTO) {
+        let retorno = await this.mangas.inserir(dadosManga, coverFile);
         if (retorno) {
             return {
                 message: "Cadastro efetuado com sucesso",
@@ -53,8 +56,9 @@ export class MangaController {
     }
 
     @Put("/:id")
-    async atualizaManga(@Param("id") id: string, @Body() novosDados: alteraMangaDTO) {
-        const retorno = await this.mangas.alterar(id, novosDados)
+    @UseInterceptors(FileInterceptor('arquivo', multerConfig))
+    async atualizaManga(@Param("id") id: string, @Body() novosDados: alteraMangaDTO, @UploadedFile() coverFile: Express.Multer.File) {
+        const retorno = await this.mangas.alterar(id, novosDados, coverFile)
 
         if (retorno) {
             return {

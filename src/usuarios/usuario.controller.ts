@@ -1,4 +1,6 @@
-import { Body, Controller, Delete, Get, Param, Post, Put } from "@nestjs/common";
+import { Body, Controller, Delete, Get, Param, Post, Put, UploadedFile, UseInterceptors } from "@nestjs/common";
+import { FileInterceptor } from '@nestjs/platform-express';
+import multerConfig from '../files/multer-config.js';
 import { UsuarioService } from "./usuario.service.js";
 import { criaUsuarioDTO } from "./dto/criaUsuario.dto.js";
 import { alteraUsuarioDTO } from "./dto/alteraUsuario.dto.js";
@@ -40,8 +42,9 @@ export class UsuarioController {
     }
 
     @Post()
-    async cadastroUsuario(@Body() dadosUsuario: criaUsuarioDTO) {
-        let retorno = await this.usuarios.inserir(dadosUsuario);
+    @UseInterceptors(FileInterceptor('arquivo', multerConfig))
+    async cadastroUsuario(@UploadedFile() avatarFile: Express.Multer.File, @Body() dadosUsuario: criaUsuarioDTO) {
+        let retorno = await this.usuarios.inserir(dadosUsuario, avatarFile);
         if (retorno) {
             return {
                 message: "Cadastro efetuado com sucesso",
@@ -64,8 +67,9 @@ export class UsuarioController {
     }
 
     @Put("/:id")
-    async atualizaUsuario(@Param("id") id: string, @Body() novosDados: alteraUsuarioDTO) {
-        const retorno = await this.usuarios.alterar(id, novosDados);
+    @UseInterceptors(FileInterceptor('arquivo', multerConfig))
+    async atualizaUsuario(@Param("id") id: string, @Body() novosDados: alteraUsuarioDTO, @UploadedFile() avatarFile: Express.Multer.File) {
+        const retorno = await this.usuarios.alterar(id, novosDados, avatarFile);
 
         if (retorno) {
             return {

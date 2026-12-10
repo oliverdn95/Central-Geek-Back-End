@@ -1,4 +1,4 @@
-import { IsEmail, IsString } from "class-validator";
+import { IsEmail, IsOptional, IsString } from "class-validator";
 import { EmailUnico } from "../validator/emailUnico.validator.js";
 import { SenhaForte } from "../validator/senhaForte.validator.js";
 import { ApiProperty } from "@nestjs/swagger";
@@ -44,10 +44,11 @@ export class criaUsuarioDTO{
         })
         BIO: string;
     
+        @IsOptional()
         @IsString()
         @ApiProperty({
             example: "https://i.pravatar.cc/150?img=12",
-            description: "Tipo: String; URL da imagem de avatar do usuário."
+            description: "Tipo: String; URL da imagem de avatar do usuário. Será substituída pelo arquivo enviado.",
         })
         AVATAR_URL: string;
     

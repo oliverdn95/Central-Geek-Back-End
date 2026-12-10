@@ -6,6 +6,7 @@ import { Repository } from "typeorm";
 import { USERS } from "../usuarios/usuario.entity.js";
 import { UsuarioService } from "../usuarios/usuario.service.js";
 import { criaMangaDTO } from "./dto/criaManga.dto.js";
+import { FilesService } from '../files/files.service.js';
 
 @Injectable()
 export class MangaService{
@@ -14,10 +15,11 @@ export class MangaService{
         private mangasRepository: Repository<MANGAS>,
         @Inject('USERS_REPOSITORY')
         private usersRepository: Repository<USERS>,
-        private readonly usuarioService: UsuarioService
+        private readonly usuarioService: UsuarioService,
+        private readonly filesService: FilesService
     ){}
 
-    async inserir(dadosManga:criaMangaDTO): Promise<string>{
+    async inserir(dadosManga:criaMangaDTO, coverFile?: Express.Multer.File): Promise<string>{
         const manga = new MANGAS();
         manga.ID = uuid();
         manga.TITLE = dadosManga.TITLE;
@@ -27,7 +29,9 @@ export class MangaService{
         manga.PUBLISHER = dadosManga.PUBLISHER;
         manga.GENRE = dadosManga.GENRE;
         manga.SYNOPSIS = dadosManga.SYNOPSIS;
-        manga.COVER_IMAGE_URL = dadosManga.COVER_IMAGE_URL;
+        manga.COVER_IMAGE_URL = coverFile
+            ? (await this.filesService.salvarDados(coverFile)).url
+            : dadosManga.COVER_IMAGE_URL || '';
         manga.USE_CONDITION = dadosManga.USE_CONDITION;
         if (dadosManga.OWNER_ID) {
             manga.OWNER = await this.usuarioService.localizaID(dadosManga.OWNER_ID);
@@ -59,25 +63,23 @@ export class MangaService{
         return manga;
     }
     
-    async alterar(id:string, dadosAtualizacao: alteraMangaDTO){
-        let possivelManga = await this.localizaID(id);
-        let atualizouUsuario = false;
-        Object.entries(dadosAtualizacao).forEach(
-            async ([chave, valor]) => {
-                if(chave === 'ID' || valor === undefined)  return;
-                else if (valor === undefined) return;
-                else if (chave === 'OWNER_ID') {
-                    possivelManga.OWNER = await this.usuarioService.localizaID(valor);
-                    atualizouUsuario = true;
-                    return;
-                }
-                (possivelManga as any)[chave] = valor;
-            }
-        );
-        if (atualizouUsuario) {
-            await this.usersRepository.save(possivelManga.OWNER);
+    async alterar(id:string, dadosAtualizacao: alteraMangaDTO, coverFile?: Express.Multer.File){
+        const possivelManga = await this.localizaID(id);
+
+        if (coverFile) {
+            possivelManga.COVER_IMAGE_URL = (await this.filesService.salvarDados(coverFile)).url;
         }
-         return this.mangasRepository.save(possivelManga)
+
+        for (const [chave, valor] of Object.entries(dadosAtualizacao)) {
+            if (chave === 'ID' || chave === 'COVER_IMAGE_URL' || valor === undefined) continue;
+            if (chave === 'OWNER_ID') {
+                possivelManga.OWNER = await this.usuarioService.localizaID(String(valor));
+                continue;
+            }
+            (possivelManga as any)[chave] = valor;
+        }
+
+        return this.mangasRepository.save(possivelManga)
         .then(()=> {
             return {
                 data: possivelManga.ID,
@@ -85,7 +87,7 @@ export class MangaService{
             };
         })
         .catch((error)=>{
-            throw new Error('Erro ao alterar manga:',error.message);
+            throw new Error('Erro ao alterar manga:', error.message);
         });
     }
 

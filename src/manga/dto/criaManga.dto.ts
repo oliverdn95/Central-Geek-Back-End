@@ -1,4 +1,4 @@
-import { IsNumber, IsString } from "class-validator";
+import { IsNumber, IsOptional, IsString } from "class-validator";
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { VerificaCondicao } from "../validator/mangaCondition.validator.js";
 
@@ -54,9 +54,10 @@ export class criaMangaDTO {
     SYNOPSIS: string;
 
     @IsString()
+    @IsOptional()
     @ApiProperty({
         example: "https://example.com/onepiece.jpg",
-        description: "Tipo: String; URL da imagem de capa do manga."
+        description: "Tipo: String; URL da imagem de capa do manga. Será substituída pelo arquivo enviado.",
     })
     COVER_IMAGE_URL: string;
 

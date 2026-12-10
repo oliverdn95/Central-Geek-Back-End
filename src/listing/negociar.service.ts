@@ -6,8 +6,6 @@ import { MangaService } from "../manga/manga.service.js";
 import { MANGAS } from "../manga/manga.entity.js";
 import { Repository } from "typeorm";
 import { criaNegociacaoDTO } from "./dto/criaNegociacao.dto.js";
-import { USERS } from "../usuarios/usuario.entity.js";
-import { UsuarioService } from "../usuarios/usuario.service.js";
 
 @Injectable()
 export class NegociacaoService {
@@ -17,9 +15,6 @@ export class NegociacaoService {
         @Inject('MANGAS_REPOSITORY')
         private mangasRepository: Repository<MANGAS>,
         private readonly mangaService: MangaService,
-        // @Inject('USERS_REPOSITORY')
-        // private usersRepository: Repository<USERS>,
-        // private readonly usuarioService: UsuarioService
     ) { }
 
     async inserir(dadosNegociacao: criaNegociacaoDTO): Promise<string> {

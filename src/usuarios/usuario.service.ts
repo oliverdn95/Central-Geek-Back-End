@@ -4,25 +4,29 @@ import { v4 as uuid } from "uuid";
 import { alteraUsuarioDTO } from "./dto/alteraUsuario.dto.js";
 import { criaUsuarioDTO } from "./dto/criaUsuario.dto.js";
 import { Repository } from "typeorm";
+import { FilesService } from '../files/files.service.js';
 
 @Injectable()
 export class UsuarioService{
 
     constructor(
         @Inject('USERS_REPOSITORY') 
-        private usersRepository: Repository<USERS>
+        private usersRepository: Repository<USERS>,
+        private readonly filesService: FilesService
     ){}
 
 
-    async inserir(dadosUsuario:criaUsuarioDTO): Promise<any>{
+    async inserir(dadosUsuario:criaUsuarioDTO, avatarFile?: Express.Multer.File): Promise<any>{
         let usuario = new USERS();
         usuario.ID = uuid();
         usuario.EMAIL = dadosUsuario.EMAIL;
         usuario.USERNAME = dadosUsuario.USERNAME;
-        usuario.trocaSenha(dadosUsuario.PASSWORDHASH);
+        await usuario.trocaSenha(dadosUsuario.PASSWORDHASH);
         usuario.DISPLAY_NAME = dadosUsuario.DISPLAY_NAME;
         usuario.BIO = dadosUsuario.BIO;
-        usuario.AVATAR_URL = dadosUsuario.AVATAR_URL;
+        usuario.AVATAR_URL = avatarFile
+            ? (await this.filesService.salvarDados(avatarFile)).url
+            : dadosUsuario.AVATAR_URL || '';
         usuario.CITY = dadosUsuario.CITY;
         usuario.STATE = dadosUsuario.STATE;
         usuario.PHONE_NUMBER = dadosUsuario.PHONE_NUMBER;
@@ -68,33 +72,33 @@ export class UsuarioService{
         return (possivelUsuario !== null);
     }
 
-    async alterar(id: string, dados: alteraUsuarioDTO):Promise<any>{
+    async alterar(id: string, dados: alteraUsuarioDTO, avatarFile?: Express.Multer.File):Promise<any>{
         
         const usuario = await this.localizaID(id);
 
-        Object.entries(dados).forEach(
-            async ([chave, valor]) => {
-                if(chave === 'ID')  return;
-                else if (valor === undefined) return;
-                else if (chave === 'PASSWORDHASH') {
-                    usuario.trocaSenha(valor);
-                    return;
-                }
-                else if (chave === 'EMAIL') {
-                    const emailEmUso = await this.validaEmail(valor);
-                    if (emailEmUso && usuario.EMAIL !== valor) {
-                        //TODO tratar erros de email para não interromper a execução do código.
-                        throw new Error("Email já cadastrado para outro usuário");
-                    }
-                    usuario.EMAIL = valor;
-                    return;
-                }
-                (usuario as any)[chave] = valor;
+        if (avatarFile) {
+            usuario.AVATAR_URL = (await this.filesService.salvarDados(avatarFile)).url;
+        }
+
+        for (const [chave, valor] of Object.entries(dados)) {
+            if (chave === 'ID' || chave === 'AVATAR_URL' || valor === undefined) continue;
+            if (chave === 'PASSWORDHASH') {
+                await usuario.trocaSenha(String(valor));
+                continue;
             }
-        );
+            if (chave === 'EMAIL') {
+                const emailEmUso = await this.validaEmail(String(valor));
+                if (emailEmUso && usuario.EMAIL !== valor) {
+                    throw new Error("Email já cadastrado para outro usuário");
+                }
+                usuario.EMAIL = String(valor);
+                continue;
+            }
+            (usuario as any)[chave] = valor;
+        }
 
          return this.usersRepository.save(usuario)
-        .then((result)=> {
+        .then((_result)=> {
             return {
                 data: usuario.ID,
                 message: "Usuário alterado com sucesso"
