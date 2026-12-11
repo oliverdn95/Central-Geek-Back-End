@@ -4,7 +4,6 @@ import * as path from 'node:path';
 import { v4 as uuidv4 } from 'uuid';
 
 export const UPLOAD_DIR = path.resolve('./upload');
-
 const multerConfig = {
   storage: diskStorage({
     destination: (_req, _file, cb) => {

@@ -9,9 +9,10 @@ import { MangaProviders } from '../manga/manga.providers.js';
 import { UsuarioProviders } from '../usuarios/usuario.providers.js';
 import { UsuarioService } from '../usuarios/usuario.service.js';
 import { MangaService } from '../manga/manga.service.js';
+import { FilesModule } from '../files/files.module.js';
 
 @Module({
-  imports: [databaseModule],
+  imports: [databaseModule, FilesModule],
   controllers: [NegociacaoController],
   providers: [NegociacaoService, tiposNegociacoesValidator, estadoNegociacaoValidator, ...NegociacaoProviders, MangaService, ...MangaProviders, UsuarioService, ...UsuarioProviders],
   exports: [NegociacaoService, ...NegociacaoProviders, ...MangaProviders, ...UsuarioProviders],
